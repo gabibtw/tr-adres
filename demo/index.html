@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tr-adres: il, ilçe, mahalle, posta kodu</title>
+<meta name="description" content="Türkiye'nin bütün il, ilçe, mahalle ve posta kodları için küçük bir JavaScript kütüphanesi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230b3fa8'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='%23fff' text-anchor='middle'%3ETR%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --zemin: #e9edf2; --kart: #fff; --yazi: #14181f; --soluk: #566070; --cizgi: #c6ced9; --mavi: #0b3fa8; --mavi-yazi: #0b3fa8; --kod: #dfe5ee;
+    --tabela: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --zemin: #11151c; --kart: #1a202a; --yazi: #e8ecf2; --soluk: #9aa5b5; --cizgi: #36404f; --mavi-yazi: #8fb2ff; --kod: #0c1016; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi); font: 1rem/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 62rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  .tepe { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 2.5rem; font: 700 1.1rem/1.2 var(--tabela); }
+  a { color: var(--mavi-yazi); text-underline-offset: .2em; }
+  h1 { font: 700 clamp(2rem, 6vw, 3.25rem)/1.05 var(--tabela); letter-spacing: -.01em; margin: 0 0 .75rem; text-wrap: balance; }
+  h2 { font: 700 1.25rem/1.2 var(--tabela); margin: 0 0 1rem; }
+  .giris { color: var(--soluk); max-width: 38rem; margin: 0 0 2.5rem; }
+  .duzen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; align-items: start; }
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 0 0 .3rem; }
+  .alan { margin-bottom: 1rem; position: relative; }
+  select, input { width: 100%; font: inherit; color: inherit; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 4px; padding: .6rem .7rem; min-height: 2.75rem; }
+  select:disabled { color: var(--soluk); opacity: .75; }
+  :focus-visible { outline: 3px solid var(--mavi-yazi); outline-offset: 2px; }
+
+  /* Kargo etiketi: her iki temada da kâğıt beyazı kalır. */
+  .etiket { background: #fff; color: #14181f; border-radius: 4px; padding: 1.25rem; box-shadow: 0 1px 2px #0003, 0 12px 28px #0b1a3a1f; min-height: 19rem; display: flex; flex-direction: column; gap: 1rem; }
+  .etiket p { margin: 0; }
+  .ust { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 2px solid #14181f; }
+  .plaka { display: inline-flex; border: 2px solid #14181f; border-radius: 5px; overflow: hidden; font: 700 1.6rem/1 var(--tabela); }
+  .plaka b { background: #0b3fa8; color: #fff; font-size: .7rem; padding: .3rem .35rem; display: flex; align-items: flex-end; }
+  .plaka span { padding: .4rem .7rem; min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .kime { font-size: .85rem; color: #566070; }
+  .mahalle { font: 700 1.7rem/1.15 var(--tabela); overflow-wrap: anywhere; }
+  .yer { font-size: 1.15rem; }
+  .kod { margin-top: auto !important; font: 700 clamp(3rem, 12vw, 4.5rem)/1 var(--tabela); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+  .bos { color: #8b95a4; }
+
+  section + section { margin-top: 3.5rem; }
+  .sonuclar { list-style: none; margin: .5rem 0 0; padding: 0; border-top: 1px solid var(--cizgi); }
+  .sonuclar button { width: 100%; display: flex; justify-content: space-between; gap: 1rem; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--cizgi); padding: .7rem .25rem; cursor: pointer; }
+  .sonuclar button:hover { background: var(--kart); }
+  .sonuclar span:last-child { color: var(--mavi-yazi); font: 700 1.05rem var(--tabela); font-variant-numeric: tabular-nums; }
+  .durum { color: var(--soluk); margin: .5rem 0 0; min-height: 1.5em; }
+  pre { background: var(--kod); padding: 1rem; border-radius: 4px; overflow-x: auto; font: .875rem/1.6 ui-monospace, Consolas, monospace; margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <header class="tepe"><span>tr-adres</span><a href="https://github.com/gabibtw/tr-adres">GitHub’da aç</a></header>
+  <h1>Adres formunu üç kutuda bitirin</h1>
+  <p class="giris">İl ve ilçeyi seçin, mahalleler yalnızca o il için indirilir ve posta kodu kendiliğinden dolar. Sunucu ya da API anahtarı gerekmez.</p>
+
+  <section class="duzen" aria-label="Adres formu">
+    <form id="form" autocomplete="off">
+      <div class="alan"><label for="il">İl</label><select id="il" name="il"></select></div>
+      <div class="alan"><label for="ilce">İlçe</label><select id="ilce" name="ilce"></select></div>
+      <div class="alan"><label for="mahalle">Mahalle ya da köy</label><select id="mahalle" name="mahalle"></select></div>
+      <div class="alan"><label for="pk">Posta kodu</label><input id="pk" name="postaKodu" inputmode="numeric" readonly></div>
+    </form>
+    <div class="etiket" aria-live="polite">
+      <div class="ust"><p class="kime">Teslimat adresi</p><p class="plaka"><b>TR</b><span id="e-plaka">··</span></p></div>
+      <p class="mahalle bos" id="e-mahalle">Mahalle seçilmedi</p>
+      <p class="yer bos" id="e-yer">İlçe / İl</p>
+      <p class="kod bos" id="e-kod">00000</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mahalle ya da posta kodu arayın</h2>
+    <div class="alan"><label for="sorgu" id="sorgu-ad">İstanbul içinde ara</label><input id="sorgu" type="search" placeholder="caferaga kadikoy ya da 34710"></div>
+    <ul class="sonuclar" id="sonuclar" hidden></ul>
+    <p class="durum" id="durum" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Projenize ekleyin</h2>
+<pre><code>npm install --allow-git=root github:gabibtw/tr-adres</code></pre>
+  </section>
+
+  <section>
+    <h2>Kullandığınız kod bu kadar</h2>
+<pre><code>import { adresFormu } from 'tr-adres/form';
+
+adresFormu({
+  il: document.querySelector('#il'),
+  ilce: document.querySelector('#ilce'),
+  mahalle: document.querySelector('#mahalle'),
+  postaKodu: document.querySelector('#posta-kodu'),
+});</code></pre>
+  </section>
+</main>
+
+<script type="module">
+  import { mahalleAra, postaKodundanBul } from '../dist/index.js';
+  import { adresFormu } from '../dist/form.js';
+
+  const al = (id) => document.getElementById(id);
+  const yaz = (id, metin, bosMetin) => {
+    al(id).textContent = metin || bosMetin;
+    al(id).classList.toggle('bos', !metin);
+  };
+
+  let sira = 0;
+  const form = adresFormu({
+    il: al('il'), ilce: al('ilce'), mahalle: al('mahalle'), postaKodu: al('pk'),
+    degisince(d) {
+      al('e-plaka').textContent = d.plaka ? String(d.plaka).padStart(2, '0') : '··';
+      yaz('e-mahalle', d.mahalle, 'Mahalle seçilmedi');
+      yaz('e-yer', [d.ilce, d.il].filter(Boolean).join(' / '), 'İlçe / İl');
+      yaz('e-kod', d.postaKodu, '00000');
+      al('sorgu-ad').textContent = `${d.il || 'İstanbul'} içinde ara`;
+      if (al('sorgu').value) ara();
+    },
+  });
+
+  async function ara() {
+    const benimSiram = ++sira;
+    const sorgu = al('sorgu').value.trim();
+    let sonuc;
+    try {
+      sonuc = /^\d{5}$/.test(sorgu)
+        ? (await postaKodundanBul(sorgu)).slice(0, 8)
+        : await mahalleAra(al('il').value || 34, sorgu, { limit: 8 });
+    } catch {
+      if (benimSiram === sira) al('durum').textContent = 'Mahalleler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.';
+      return;
+    }
+    if (benimSiram !== sira) return;
+    al('sonuclar').hidden = !sonuc.length;
+    al('sonuclar').replaceChildren(...sonuc.map(({ il, ilce, mahalle }) => {
+      const satir = document.createElement('li');
+      const dugme = document.createElement('button');
+      const ad = document.createElement('span');
+      const kod = document.createElement('span');
+      dugme.type = 'button';
+      ad.textContent = `${mahalle.etiket}, ${ilce.ad} / ${il.ad}`;
+      kod.textContent = mahalle.postaKodu;
+      dugme.append(ad, kod);
+      dugme.onclick = () => {
+        al('sorgu').value = '';
+        form.ayarla({ il: il.plaka, ilce: ilce.ad, mahalle: mahalle.etiket });
+        al('sonuclar').hidden = true;
+        al('durum').textContent = `${mahalle.etiket} forma yazıldı.`;
+        al('mahalle').scrollIntoView({ block: 'center' });
+      };
+      satir.append(dugme);
+      return satir;
+    }));
+    al('durum').textContent = sorgu && !sonuc.length ? `“${sorgu}” bulunamadı. Başka bir il seçip yeniden deneyin.` : '';
+  }
+  al('sorgu').addEventListener('input', ara);
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "name": "tr-adres",
+  "version": "0.1.0",
+  "description": "Türkiye il, ilçe, mahalle ve posta kodları. Küçük, bağımlılıksız, tarayıcıda çalışır. / Turkish provinces, districts, neighbourhoods and postal codes.",
+  "type": "module",
+  "license": "MIT",
+  "author": "gabibtw",
+  "homepage": "https://gabibtw.github.io/tr-adres/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabibtw/tr-adres.git"
+  },
+  "bugs": "https://github.com/gabibtw/tr-adres/issues",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./form": {
+      "types": "./dist/form.d.ts",
+      "default": "./dist/form.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.en.md",
+    "UCUNCU-TARAF.md"
+  ],
+  "scripts": {
+    "build": "node scripts/temizle.mjs && tsc",
+    "test": "npm run build && node --test",
+    "demo": "npm run build && node scripts/sunucu.mjs",
+    "veri": "node scripts/veri-guncelle.mjs",
+    "site": "npm run build && node scripts/site.mjs",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "türkiye",
+    "turkiye",
+    "turkey",
+    "il",
+    "ilçe",
+    "ilce",
+    "mahalle",
+    "köy",
+    "posta kodu",
+    "adres",
+    "address",
+    "postal code",
+    "zip code",
+    "province",
+    "district",
+    "neighbourhood"
+  ],
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.1.2"
+  }
+}

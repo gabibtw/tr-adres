@@ -1,0 +1,35 @@
+name: Veriyi güncelle
+on:
+  schedule:
+    - cron: '0 6 3 * *' # her ayın 3'ü
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write # Depo ayarında "Allow GitHub Actions to create pull requests" açık olmalı
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run veri
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm test
+      - name: Değişiklik varsa PR aç
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/veri && [ -z "$(git status --porcelain -- src/veri)" ]; then echo "Veri güncel."; exit 0; fi
+          dal="veri-$(date +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$dal"
+          git add src/veri
+          git commit -m "Veriyi güncelle"
+          git push -u origin "$dal"
+          gh pr create --title "Veriyi güncelle" --body "TurkiyeAPI verisi değişti. Doğrulama ve testler geçti; farkı inceleyip birleştirin."
