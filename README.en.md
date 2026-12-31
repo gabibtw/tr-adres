@@ -18,14 +18,14 @@ neighbourhood.postaKodu; // "34710"
 - No server, API key or dependencies
 
 ```sh
-npm install --allow-git=root github:gabibtw/tr-adres
+npm install tr-adres
 ```
 
 Or use it without installing:
 
 ```html
 <script type="module">
-  import { adresFormu } from 'https://gabibtw.github.io/tr-adres/dist/form.js';
+  import { adresFormu } from 'https://cdn.jsdelivr.net/npm/tr-adres@0.1/dist/form.js';
 </script>
 ```
 

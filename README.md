@@ -20,14 +20,14 @@ mahalle.postaKodu; // "34710"
 ## Kurulum
 
 ```sh
-npm install --allow-git=root github:gabibtw/tr-adres
+npm install tr-adres
 ```
 
 Kurulum yapmadan, doğrudan sayfada da kullanabilirsiniz:
 
 ```html
 <script type="module">
-  import { adresFormu } from 'https://gabibtw.github.io/tr-adres/dist/form.js';
+  import { adresFormu } from 'https://cdn.jsdelivr.net/npm/tr-adres@0.1/dist/form.js';
 </script>
 ```
 
