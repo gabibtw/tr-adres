@@ -2,7 +2,9 @@
 
 **Türkiye'nin bütün il, ilçe, mahalle, köy ve posta kodları. Küçük, bağımlılıksız, tarayıcıda çalışır.**
 
-**[Canlı demo](https://gabibtw.github.io/tr-adres/)** · [English](README.en.md)
+All provinces, districts, neighborhoods, villages and postal codes of Turkey, in a tiny zero-dependency package. **[Read in English](#english)**
+
+**[Canlı demo / Live demo](https://gabibtw.github.io/tr-adres/)**
 
 ```js
 import { mahalleBul } from 'tr-adres';
@@ -159,3 +161,127 @@ Yanlış ya da eksik bir mahalle görürseniz issue açın. Verinin aslı Turkiy
 ## Lisans
 
 [MIT](LICENSE). Veri kaynağının lisansı: [UCUNCU-TARAF.md](UCUNCU-TARAF.md)
+
+---
+
+## English
+
+**Every province, district, neighborhood, village and postal code in Turkey (Türkiye), ready for address forms.** Small, zero dependencies, runs in the browser and in Node.
+
+```js
+import { mahalleBul } from 'tr-adres';
+
+const [neighborhood] = await mahalleBul('istanbul', 'KADIKOY', 'caferaga mah.');
+neighborhood.postaKodu; // "34710"
+```
+
+- **81 provinces, 973 districts, 32,279 neighborhoods and 18,183 villages**, each with a postal code
+- **Loads only the province you need:** about 10 KB up front, at most 9 KB per province (gzip)
+- **Handles Turkish letters:** `İSTANBUL`, `ISTANBUL`, `istanbul` and `ıstanbul` all match
+- **Ready-made form binding** for your own `<select>` elements, with no styling imposed
+- No server or API key. The data ships inside the package, so addresses never leave the page
+
+### Install
+
+```sh
+npm install tr-adres
+```
+
+Or use it straight from a CDN:
+
+```html
+<script type="module">
+  import { adresFormu } from 'https://cdn.jsdelivr.net/npm/tr-adres@0.1/dist/form.js';
+</script>
+```
+
+Works in Node 22.12+, current browsers and bundlers (Vite, webpack, esbuild). TypeScript types are included.
+
+### Names used in the API
+
+Function and field names are Turkish, matching the terms used on Turkish address forms:
+
+| Turkish | English |
+|---|---|
+| `il` / `iller` | province / provinces |
+| `ilce` / `ilceler` | district / districts |
+| `mahalle` / `mahalleler` | neighborhood / neighborhoods |
+| `koy` | village |
+| `belde` | town |
+| `postaKodu` | postal code |
+| `plaka` | province plate code, 1 to 81 |
+| `ad` | name |
+| `bul` / `ara` | find / search |
+
+### Address form
+
+Links three `<select>` elements and fills in the postal code:
+
+```js
+import { adresFormu } from 'tr-adres/form';
+
+const form = adresFormu({
+  il: document.querySelector('#province'),
+  ilce: document.querySelector('#district'),
+  mahalle: document.querySelector('#neighborhood'),
+  postaKodu: document.querySelector('#postal-code'),
+  baslangic: { il: 34, ilce: 'Kadıköy', mahalle: 'Caferağa' }, // optional: saved address
+  degisince: (value) => console.log(value), // on change
+  hata: (error) => console.error('Could not load neighborhoods', error),
+  metinler: {
+    ilSec: 'Select province',
+    ilceSec: 'Select district',
+    mahalleSec: 'Select neighborhood',
+    onceIl: 'Select a province first',
+    onceIlce: 'Select a district first',
+    yukleniyor: 'Loading…',
+    hata: 'Could not load neighborhoods',
+  },
+});
+
+form.deger();
+// { il: "İstanbul", plaka: 34, ilce: "Kadıköy", mahalle: "Caferağa", postaKodu: "34710" }
+```
+
+`form.ayarla({ il, ilce, mahalle })` sets a value later and `form.kaldir()` removes the listeners. If loading fails, `form.ayarla(form.deger())` retries.
+
+### Functions
+
+| Function | What it does |
+|---|---|
+| `iller()` | All 81 provinces: `{ plaka, ad }` |
+| `ilBul(il)` | Find a province by plate code or name: `34`, `"06"`, `"izmir"` |
+| `ilceler(il)` | Districts of a province: `{ id, ad, plaka }` |
+| `ilceBul(il, ilce)` | Find a district by name |
+| `await mahalleler(il, ilce)` | Neighborhoods and villages of a district |
+| `await mahalleBul(il, ilce, mahalle)` | Find a neighborhood by name; suffixes such as `Mah.` are ignored |
+| `await postaKodundanBul(kod)` | Every place covered by a postal code: `{ il, ilce, mahalle }` |
+| `ara(query, { limit })` | Instant search over provinces and districts |
+| `await mahalleAra(il, query, { limit })` | Search neighborhoods within a province: `"caferaga kadikoy"` |
+| `sadelestir(text)` | Comparison key that ignores Turkish letter and case differences |
+
+Functions marked `await` load a province on first use and keep it in memory. A place that cannot be found gives `undefined` or an empty list, not an error.
+
+Each neighborhood looks like this:
+
+```js
+{
+  ad: 'Cumhuriyet',
+  etiket: 'Cumhuriyet (Suvarlı)', // label, unique within the district: show and store this
+  tur: 'mahalle',                 // or 'koy' (village)
+  belde: 'Suvarlı',               // only if it belongs to a town
+  postaKodu: '02330',
+  postaKoduResmi: true,           // false if the code was inferred
+}
+```
+
+### Good to know
+
+- **Names can repeat within a district.** `mahalleBul` returns a list; if you get more than one result, ask the user.
+- **Informal quarters are not included.** Moda, for example, is part of the Caferağa neighborhood.
+- **Streets and door numbers are not included**, and the library does not verify that an address exists.
+- **133 places have a postal code that is not in the PTT (Turkish Post) list** and was inferred. These have `postaKoduResmi: false`.
+
+### Data and license
+
+Data comes from the MIT-licensed 2025 dataset of [TurkiyeAPI](https://github.com/ubeydeozdmr/turkiye-api), which draws on TÜİK and PTT. It is checked for updates every month. This project is not affiliated with any official institution. Code is [MIT](LICENSE); see [UCUNCU-TARAF.md](UCUNCU-TARAF.md) for the license of the data source.

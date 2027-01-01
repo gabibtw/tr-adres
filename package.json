@@ -1,7 +1,7 @@
 {
   "name": "tr-adres",
-  "version": "0.1.1",
-  "description": "Türkiye il, ilçe, mahalle ve posta kodları. Küçük, bağımlılıksız, tarayıcıda çalışır. / Turkish provinces, districts, neighbourhoods and postal codes.",
+  "version": "0.1.2",
+  "description": "Türkiye il, ilçe, mahalle, köy ve posta kodları: küçük, bağımlılıksız, tarayıcıda çalışır. Turkey address data: provinces, districts, neighborhoods, villages and postal codes.",
   "type": "module",
   "license": "MIT",
   "author": "gabibtw",
@@ -29,7 +29,6 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.en.md",
     "UCUNCU-TARAF.md"
   ],
   "scripts": {
@@ -56,7 +55,17 @@
     "zip code",
     "province",
     "district",
-    "neighbourhood"
+    "neighbourhood",
+    "il ilçe mahalle",
+    "turkey address",
+    "turkish address",
+    "turkey cities",
+    "turkey postal codes",
+    "address form",
+    "neighborhood",
+    "village",
+    "cities",
+    "postcode"
   ],
   "devDependencies": {
     "happy-dom": "^21.0.4",
