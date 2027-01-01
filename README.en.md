@@ -72,4 +72,4 @@ Informal quarters (*semt*, such as Moda), streets and door numbers are not inclu
 
 ## Data and licence
 
-Data comes from the MIT-licensed 2025 dataset of [TurkiyeAPI](https://github.com/ubeydeozdmr/turkiye-api), which draws on TÜİK and PTT. This project is not affiliated with any official institution. Code is [MIT](LICENSE); see [UCUNCU-TARAF.md](UCUNCU-TARAF.md) for the data source's licence.
+Data comes from the MIT-licensed 2025 dataset of [TurkiyeAPI](https://github.com/ubeydeozdmr/turkiye-api), which draws on TÜİK and PTT. The data ships inside the package, so the library never contacts a server at runtime. This project is not affiliated with any official institution. Code is [MIT](LICENSE); see [UCUNCU-TARAF.md](UCUNCU-TARAF.md) for the data source's licence.

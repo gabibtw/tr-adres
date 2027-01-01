@@ -142,7 +142,9 @@ Her mahalle şöyledir:
 
 Veri, [TurkiyeAPI](https://github.com/ubeydeozdmr/turkiye-api) projesinin MIT lisanslı 2025 veri setinden gelir; o da TÜİK ve PTT kaynaklarını kullanır. Bu proje hiçbir resmî kurumla bağlantılı değildir. Kullanılan sürüm `VERI_SURUMU` içinde yazar.
 
-`npm run veri` en son veriyi indirir, doğrular ve küçültür. Eksik il, hatalı posta kodu ya da tekil olmayan bir ad bulursa hiçbir şeyi değiştirmeden durur. GitHub'da aynı iş her ay çalışır ve değişiklik varsa inceleme için PR açar.
+`npm run veri` en son veriyi indirir, doğrular ve küçültür. Eksik il, hatalı posta kodu ya da tekil olmayan bir ad bulursa hiçbir şeyi değiştirmeden durur. GitHub'da aynı iş her ay çalışır ve değişiklik varsa inceleme için PR açar. PR birleşince yeni sürüm npm'de kendiliğinden yayınlanır.
+
+Veri paketin içindedir: kütüphane çalışırken TurkiyeAPI'ye ya da başka bir sunucuya bağlanmaz.
 
 ## Geliştirme
 
