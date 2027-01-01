@@ -1,5 +1,10 @@
 # tr-adres
 
+[![npm](https://img.shields.io/npm/v/tr-adres?label=npm)](https://www.npmjs.com/package/tr-adres)
+[![indirme](https://img.shields.io/npm/d18m/tr-adres?label=indirme)](https://www.npmjs.com/package/tr-adres)
+[![testler](https://img.shields.io/github/actions/workflow/status/gabibtw/tr-adres/test.yml?branch=main&label=testler)](https://github.com/gabibtw/tr-adres/actions/workflows/test.yml)
+[![lisans](https://img.shields.io/npm/l/tr-adres?label=lisans)](LICENSE)
+
 **Türkiye'nin bütün il, ilçe, mahalle, köy ve posta kodları. Küçük, bağımlılıksız, tarayıcıda çalışır.**
 
 All provinces, districts, neighborhoods, villages and postal codes of Turkey, in a tiny zero-dependency package. **[Read in English](#english)**
