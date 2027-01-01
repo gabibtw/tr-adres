@@ -1,0 +1,40 @@
+name: npm'de yayınla
+# package.json'daki sürüm npm'de yoksa yayınlar. Gizli anahtar kullanmaz:
+# npm, paketin "Trusted publishing" ayarında bu deponun bu dosyasına izin verir.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write # npm'e kimlik kanıtı için
+concurrency:
+  group: npm
+jobs:
+  yayin:
+    if: github.repository == 'gabibtw/tr-adres' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # yayında önbellek kullanılmaz
+      - id: surum
+        name: Bu sürüm npm'de var mı?
+        run: |
+          surum=$(node -p "require('./package.json').version")
+          kod=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/tr-adres/$surum")
+          case "$kod" in
+            200) echo "$surum zaten yayında."; echo "yeni=hayir" >> "$GITHUB_OUTPUT" ;;
+            404) echo "$surum yayınlanacak."; echo "yeni=evet" >> "$GITHUB_OUTPUT" ;;
+            *) echo "npm beklenmeyen yanıt verdi: HTTP $kod"; exit 1 ;;
+          esac
+      - if: steps.surum.outputs.yeni == 'evet'
+        run: npm ci --ignore-scripts
+      - if: steps.surum.outputs.yeni == 'evet'
+        run: npm test
+      - if: steps.surum.outputs.yeni == 'evet'
+        run: npm publish

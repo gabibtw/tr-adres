@@ -29,7 +29,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$dal"
-          git add src/veri
+          npm version patch --no-git-tag-version # birleşince yayin.yml bu sürümü npm'e gönderir
+          git add src/veri package.json package-lock.json
           git commit -m "Veriyi güncelle"
           git push -u origin "$dal"
-          gh pr create --title "Veriyi güncelle" --body "TurkiyeAPI verisi değişti. Doğrulama ve testler geçti; farkı inceleyip birleştirin."
+          gh pr create --title "Veriyi güncelle" --body "TurkiyeAPI verisi değişti. Doğrulama ve testler geçti; farkı inceleyip birleştirin. Birleşince yeni sürüm npm'de yayınlanır."
